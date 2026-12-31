@@ -1,10 +1,10 @@
 class BetterAnonymity < Formula
   desc "MacOS Security, Privacy & Anonymity Tools"
-  homepage "https://github.com/johnpatrickroach/better-anonymity"
-  url "https://github.com/johnpatrickroach/better-anonymity/archive/refs/tags/v1.0.4.tar.gz"
-  sha256 "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5"
+  homepage "https://github.com/better-wealth/better-anonymity"
+  url "https://github.com/better-wealth/better-anonymity/archive/refs/tags/v1.0.5.tar.gz"
+  sha256 "79ec7627b60a3d19d9aa0b50a042a3a093b511146a802c2e9b6e31693d68f99b"
   license "MIT"
-  head "https://github.com/johnpatrickroach/better-anonymity.git", branch: "main"
+  head "https://github.com/better-wealth/better-anonymity.git", branch: "main"
 
   def install
     # Install specific directories to libexec to ensure correct structure
