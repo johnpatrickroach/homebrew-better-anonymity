@@ -1,37 +1,53 @@
 class BetterAnonymity < Formula
-  desc "MacOS Security, Privacy & Anonymity Tools"
+  desc "macOS CLI for advanced privacy, security hardening, and anonymity"
   homepage "https://github.com/better-wealth/better-anonymity"
-  url "https://github.com/better-wealth/better-anonymity/archive/refs/tags/v1.1.0.tar.gz"
-  sha256 "6152baad0a968267abaf03ff7bf97e64a791cc2e21990da9af2e6301029a5420"
-  version "1.1.0"
+  
+  url "https://github.com/better-wealth/better-anonymity/archive/refs/tags/v1.1.1.tar.gz"
+  sha256 "1ab99a815a210791ae7f5cb44e615ca0c4f5935fe430c0c85d9e66264c3d1c6a"
+  version "1.1.1"
   license "MIT"
-  head "https://github.com/better-wealth/better-anonymity.git", branch: "main"
+
+  depends_on "curl"
+  depends_on "fzf" => :optional
 
   def install
-    # Install specific directories to libexec to ensure correct structure
-    libexec.install "bin", "lib", "README.md", "LICENSE"
+    # Install the bin directory into the Homebrew Cellar
+    bin.install "bin/better-anonymity"
+    bin.install_symlink "better-anonymity" => "better-anon"
+    bin.install_symlink "better-anonymity" => "b-a"
     
-    # Symlink the main binary from libexec/bin to the global bin directory
-    bin.install_symlink libexec/"bin/better-anonymity"
+    # Install the lib directory alongside it in the Cellar
+    # Because bin/better-anonymity resolves its location via symlinks,
+    # the internal relative paths (ROOT_DIR/lib/...) will work perfectly here.
+    prefix.install "lib"
     
-    # Create aliases pointing to the SAME target in libexec
-    bin.install_symlink libexec/"bin/better-anonymity" => "better-anon"
-    bin.install_symlink libexec/"bin/better-anonymity" => "b-a"
+    # Install configuration and assets
+    prefix.install "config" if buildpath.join("config").exist?
+    prefix.install "tests" if buildpath.join("tests").exist?
+    prefix.install "VERSION" if buildpath.join("VERSION").exist?
+    zsh_completion.install "completions/_better-anonymity" if buildpath.join("completions/_better-anonymity").exist?
   end
 
   def caveats
     <<~EOS
-      You can now run 'better-anonymity', 'better-anon', or 'b-a'.
+      Better Anonymity has been successfully installed!
       
-      To start using the tool, run:
-        b-a
-        
-      To check your privacy score:
-        b-a diagnose
+      To start the interactive system configuration menu, run:
+        better-anonymity menu
+
+      If you want the global convenience aliases (torify, stay-connected, etc) 
+      injected into your shell configuration, run:
+        better-anonymity install cli
     EOS
   end
 
   test do
-    assert_match "Usage", shell_output("#{bin}/better-anonymity help")
+    # Complete-layout checks: --version must report the formula
+    # version (not "Unknown"), and config-backed commands must work
+    # (generate-password needs config/eff_short_wordlist.txt). The
+    # tap formula once shipped bin/lib only and both were broken.
+    assert_match "better-anonymity #{version}", shell_output("#{bin}/better-anonymity --version")
+    system "#{bin}/better-anonymity", "generate-password"
+    system "#{bin}/better-anonymity", "profiles"
   end
 end
